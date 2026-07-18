@@ -1,0 +1,13 @@
+name = "scanfirst-web"
+main = "src/index.js"
+compatibility_date = "2026-07-01"
+workers_dev = true
+
+# D1 binding — database created 2026-07-18 (region APAC)
+[[d1_databases]]
+binding = "DB"
+database_name = "scanfirst-web"
+database_id = "7422eb88-eab8-486b-8f22-ab91771ed197"
+
+# STATS_KEY is set as a secret at deploy time, not committed:
+#   wrangler secret put STATS_KEY
