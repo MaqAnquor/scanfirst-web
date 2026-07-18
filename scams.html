@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Scam Library — 30+ scams explained | ScanFirst</title>
+<meta name="description" content="A searchable library of the world's most common scams — QR, phishing, impersonation, investment, romance, job and crypto fraud — with the red flags for each. By ScanFirst." />
+<link rel="icon" href="icon.png" />
+<meta property="og:title" content="Scam Library — spot the red flags | ScanFirst" />
+<meta property="og:description" content="Search 30+ common scams worldwide and learn the warning signs for each." />
+<meta property="og:image" content="og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{--green:#1F7A38;--green-2:#166a2f;--ink:#0d1a12;--muted:#5a6b60;--line:#e4ebe6;--wash:#f4f8f5;--danger:#a11722;--radius:14px;--wrap:1000px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.55;background:#fff}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+  a{color:var(--green)}
+  header{background:linear-gradient(160deg,#07261b,#0d3b26);color:#fff;padding:44px 0 30px}
+  header .brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  header .brand img{width:34px;height:34px;border-radius:9px}
+  header .brand a{color:#fff;text-decoration:none;font-weight:700}
+  header h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.02em;margin:0 0 .3em}
+  header p{color:#bfe0cd;margin:0;max-width:52ch}
+  .controls{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);padding:16px 0;z-index:5}
+  .controls .wrap{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  #q{flex:1;min-width:220px;padding:12px 16px;border:1.5px solid var(--line);border-radius:999px;font-size:1rem}
+  #q:focus{outline:none;border-color:var(--green)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:600;cursor:pointer;color:var(--muted)}
+  .chip.active{background:var(--green);color:#fff;border-color:var(--green)}
+  .count{color:var(--muted);font-size:.85rem;padding:16px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:8px 0 48px}
+  .scam{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--wash)}
+  .scam .cat{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--green)}
+  .scam h3{margin:.3em 0 .2em;font-size:1.15rem;letter-spacing:-.01em}
+  .scam .aka{color:var(--muted);font-size:.82rem;margin:0 0 .6em}
+  .scam .how{margin:.2em 0 .8em;color:#26332b}
+  .scam .flags{margin:0;padding-left:1.1em}
+  .scam .flags li{margin:.2em 0;color:#3a473f;font-size:.92rem}
+  .scam .protect{margin-top:.8em;padding-top:.7em;border-top:1px dashed var(--line);font-size:.9rem;color:var(--muted)}
+  .scam .regions{margin-top:.7em;display:flex;gap:6px;flex-wrap:wrap}
+  .scam .regions span{font-size:.72rem;background:#e8f1ea;color:var(--green-2);border-radius:6px;padding:2px 8px}
+  .foot{border-top:1px solid var(--line);padding:34px 0;color:var(--muted);font-size:.9rem}
+  .cta{background:var(--green);color:#fff;text-decoration:none;font-weight:600;padding:12px 22px;border-radius:999px;display:inline-block}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand"><img src="icon.png" alt="" /><a href="index.html">ScanFirst</a></div>
+    <h1>Scam Library</h1>
+    <p>The world's most common scams, explained plainly — with the red flags for each. Search or filter below.</p>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="wrap">
+    <input id="q" type="search" placeholder="Search scams, e.g. QR, OTP, romance, crypto…" autocomplete="off" />
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="foot">
+  <div class="wrap">
+    <p>Know the red flags — and let ScanFirst catch the ones that reach your camera. It checks QR codes and links before they open, on your device, free.</p>
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.scanfirst.app">Get ScanFirst on Google Play</a>
+    <p style="margin-top:22px;font-size:.82rem">Educational information, not individual advice. Sources include FTC, FBI IC3, and national police scam advisories. Spotted a scam we're missing? <a href="https://github.com/MaqAnquor/safeqr-data/issues/new">Tell us.</a></p>
+  </div>
+</div>
+
+<script>
+let DATA={scams:[],categories:[]}, active='All', query='';
+fetch('scams.json').then(r=>r.json()).then(d=>{DATA=d;buildChips();render();});
+function buildChips(){
+  const c=document.getElementById('chips');
+  ['All',...DATA.categories].forEach(cat=>{
+    const b=document.createElement('button');
+    b.className='chip'+(cat==='All'?' active':''); b.textContent=cat;
+    b.onclick=()=>{active=cat;[...c.children].forEach(x=>x.classList.toggle('active',x===b));render();};
+    c.appendChild(b);
+  });
+}
+document.getElementById('q').addEventListener('input',e=>{query=e.target.value.toLowerCase().trim();render();});
+function match(s){
+  if(active!=='All'&&s.category!==active) return false;
+  if(!query) return true;
+  const hay=[s.title,s.category,(s.aka||[]).join(' '),s.how,(s.flags||[]).join(' '),(s.regions||[]).join(' ')].join(' ').toLowerCase();
+  return hay.includes(query);
+}
+function esc(t){return (t||'').replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));}
+function render(){
+  const list=DATA.scams.filter(match);
+  document.getElementById('count').textContent=`${list.length} scam${list.length!==1?'s':''}${active!=='All'?' in '+active:''}${query?' matching "'+query+'"':''}`;
+  document.getElementById('grid').innerHTML=list.map(s=>`
+    <article class="scam">
+      <div class="cat">${esc(s.category)}</div>
+      <h3>${esc(s.title)}</h3>
+      ${s.aka&&s.aka.length?`<p class="aka">also: ${s.aka.map(esc).join(' · ')}</p>`:''}
+      <p class="how">${esc(s.how)}</p>
+      <strong style="font-size:.82rem;color:var(--danger)">Red flags</strong>
+      <ul class="flags">${(s.flags||[]).map(f=>`<li>${esc(f)}</li>`).join('')}</ul>
+      ${s.protect?`<p class="protect">🛡 ${esc(s.protect)}</p>`:''}
+      <div class="regions">${(s.regions||[]).map(r=>`<span>${esc(r)}</span>`).join('')}</div>
+    </article>`).join('') || '<p style="color:var(--muted);padding:20px 0">No scams match — try another word.</p>';
+}
+</script>
+</body>
+</html>
