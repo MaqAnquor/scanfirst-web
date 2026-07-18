@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ScanFirst — Check any QR code before it opens</title>
+<meta name="description" content="Every QR scanner opens the code. ScanFirst explains it first — scam checks, true link destination, payment details — in plain English, before anything opens. Free, private, on-device." />
+<link rel="icon" href="icon.png" />
+<!-- Social / link previews (for journalists, Reddit, WhatsApp) -->
+<meta property="og:title" content="ScanFirst — Check any QR code before it opens" />
+<meta property="og:description" content="Fake parking stickers. 'Scan to receive money' scams. Phishing links. ScanFirst checks a QR code and explains it in plain English before anything opens." />
+<meta property="og:image" content="og-image.png" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+  :root{
+    --green:#1F7A38; --green-2:#166a2f; --ink:#0d1a12; --paper:#ffffff;
+    --muted:#5a6b60; --line:#e4ebe6; --wash:#f4f8f5;
+    --danger:#a11722; --caution:#8a5a00; --safe:#0d5c28;
+    --radius:16px; --wrap:960px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ink);background:var(--paper);line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:var(--wrap);margin:0 auto;padding:0 20px}
+  a{color:var(--green)}
+  h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0 0 .4em}
+  h1{font-size:clamp(2rem,5vw,3.2rem)}
+  h2{font-size:clamp(1.5rem,3.5vw,2.2rem);margin-top:0}
+  .lede{font-size:clamp(1.05rem,2.2vw,1.35rem);color:var(--muted);max-width:38ch}
+  .btn{display:inline-block;background:var(--green);color:#fff;text-decoration:none;font-weight:600;
+    padding:14px 24px;border-radius:999px;transition:background .15s}
+  .btn:hover{background:var(--green-2)}
+  .btn.ghost{background:transparent;color:var(--green);border:1.5px solid var(--green)}
+  /* HERO */
+  header.hero{background:linear-gradient(160deg,#07261b,#0d3b26);color:#fff;padding:72px 0 64px}
+  header.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  header.hero h1{color:#fff}
+  header.hero .lede{color:#bfe0cd}
+  .brandrow{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+  .brandrow img{width:44px;height:44px;border-radius:11px}
+  .brandrow span{font-weight:700;font-size:1.2rem}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+  .badge-soon{display:inline-flex;align-items:center;gap:8px;color:#bfe0cd;border:1.5px solid #2f6b4c;
+    padding:12px 20px;border-radius:999px;font-weight:600;font-size:.95rem}
+  /* phone mock */
+  .phone{background:#0a2e1f;border:1px solid #2f6b4c;border-radius:26px;padding:18px;max-width:300px;margin:0 auto;
+    box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  .verdict{border-radius:12px;padding:14px 16px;margin-bottom:10px;font-weight:600;color:#fff}
+  .verdict small{display:block;font-weight:400;opacity:.85;font-size:.8rem;margin-top:3px}
+  .v-danger{background:#7a1620}.v-caution{background:#6b4700}.v-safe{background:#0d5c28}
+  /* SECTIONS */
+  section{padding:64px 0;border-bottom:1px solid var(--line)}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:32px}
+  .card{background:var(--wash);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h3{font-size:1.15rem}
+  .card p{margin:0;color:var(--muted)}
+  .eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;font-weight:700;color:var(--green)}
+  ul.scams{list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  ul.scams li{background:#fff;border:1px solid var(--line);border-left:4px solid var(--danger);
+    border-radius:10px;padding:14px 16px;color:var(--ink)}
+  /* QUIZ */
+  #quiz{background:var(--wash)}
+  .quizcard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;max-width:640px;margin:28px auto 0;
+    box-shadow:0 8px 30px rgba(13,26,18,.06)}
+  .progress{font-size:.85rem;color:var(--muted);font-weight:600;margin-bottom:10px}
+  .scenario{font-size:1.2rem;font-weight:600;margin:0 0 20px}
+  .choices{display:flex;gap:12px}
+  .choices button{flex:1;padding:16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+    font-weight:600;font-size:1rem;cursor:pointer;transition:.15s}
+  .choices button:hover{border-color:var(--green)}
+  .reveal{margin-top:18px;padding:16px;border-radius:12px;display:none}
+  .reveal.right{background:#eaf6ee;border:1px solid #b9e2c6}
+  .reveal.wrong{background:#fdeced;border:1px solid #f2c4c8}
+  .reveal .tag{font-weight:700}
+  .reveal.right .tag{color:var(--safe)}.reveal.wrong .tag{color:var(--danger)}
+  .nextbtn{margin-top:16px}
+  .result{text-align:center}
+  .score{font-size:3rem;font-weight:800;color:var(--green);letter-spacing:-.03em}
+  /* PRIVACY */
+  .privacy{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px}
+  .privacy div{text-align:center}
+  .privacy strong{display:block;font-size:1.4rem;color:var(--green)}
+  .privacy span{color:var(--muted);font-size:.9rem}
+  /* FOOTER */
+  footer{padding:48px 0;color:var(--muted);font-size:.9rem}
+  footer a{color:var(--muted)}
+  .disclaimer{background:var(--wash);border-radius:12px;padding:16px 18px;margin-top:24px;font-size:.85rem;color:var(--muted)}
+  @media(max-width:760px){
+    header.hero .wrap{grid-template-columns:1fr}
+    .grid3,ul.scams,.privacy{grid-template-columns:1fr}
+    .privacy{grid-template-columns:1fr 1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brandrow"><img src="icon.png" alt="ScanFirst icon" /><span>ScanFirst</span></div>
+      <h1>Every QR scanner opens the code. ScanFirst explains it first.</h1>
+      <p class="lede">Fake parking stickers. “Scan to receive money” scams. Links hiding phishing pages. ScanFirst checks a code and tells you—in plain English—what it really does, <em>before</em> anything opens.</p>
+      <div class="cta-row">
+        <a class="btn" href="https://play.google.com/store/apps/details?id=com.scanfirst.app">Get it on Google Play</a>
+        <span class="badge-soon">🍎 App Store — coming soon</span>
+      </div>
+      <div class="cta-row"><a class="btn ghost" href="#quiz">Can you spot the scam? →</a></div>
+    </div>
+    <div>
+      <div class="phone" aria-hidden="true">
+        <div class="verdict v-danger">⚠️ Dangerous — do not proceed<small>This link imitates your bank and downloads an app</small></div>
+        <div class="verdict v-caution">Proceed with caution<small>Shortened link — real destination revealed first</small></div>
+        <div class="verdict v-safe">Looks safe<small>Menu page · nothing asks for money or a login</small></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">The problem</p>
+    <h2>QR fraud is exploding — and your camera opens everything instantly.</h2>
+    <p class="lede" style="max-width:52ch">The scanner built into your phone was designed to be fast, not safe. It opens links, joins networks, and starts payments the moment you point it — no chance to check.</p>
+    <ul class="scams">
+      <li><strong>Sticker overlays</strong> — a fraudster’s QR pasted over a real one on a parking meter or EV charger.</li>
+      <li><strong>“Scan to receive money”</strong> — reverse-QR scams that actually take money out of your account.</li>
+      <li><strong>Quishing</strong> — QR codes in emails that hide phishing links from spam filters.</li>
+      <li><strong>Fake app downloads</strong> — codes that push a malicious .apk disguised as a bank app.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2>It checks. It explains. You decide.</h2>
+    <div class="grid3">
+      <div class="card"><h3>1. Checks every code</h3><p>Live threat databases, the true link destination behind shorteners, lookalike domains, and payment details — all before the page can load.</p></div>
+      <div class="card"><h3>2. Explains in plain English</h3><p>“This asks you to pay ₹500 to X.” “This link really leads to Z.” One paragraph anyone can understand — no jargon.</p></div>
+      <div class="card"><h3>3. Nothing opens without you</h3><p>You see what it is first, then choose. Payments hand off to your own app (GPay, PhonePe, Paytm…) where you approve as usual.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="quiz">
+  <div class="wrap">
+    <p class="eyebrow" style="text-align:center">Scam Spotter</p>
+    <h2 style="text-align:center">Can you spot the scam?</h2>
+    <p class="lede" style="margin:0 auto;text-align:center;max-width:46ch">Nine real-world QR situations. Scam or safe? See how sharp your instincts are.</p>
+    <div class="quizcard" id="quizcard"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="eyebrow">Private by design</p>
+    <h2>Your scans never leave your phone.</h2>
+    <div class="privacy">
+      <div><strong>0</strong><span>accounts</span></div>
+      <div><strong>0</strong><span>ads</span></div>
+      <div><strong>0</strong><span>analytics or tracking</span></div>
+      <div><strong>On-device</strong><span>camera never uploaded</span></div>
+    </div>
+    <div style="margin-top:32px"><a class="btn" href="https://play.google.com/store/apps/details?id=com.scanfirst.app">Get ScanFirst free on Google Play</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="brandrow"><img src="icon.png" alt="" style="width:32px;height:32px" /><span style="font-size:1rem;color:var(--ink)">ScanFirst</span></div>
+    <p>A safety-first QR &amp; barcode scanner. Available now on Google Play; App Store coming soon.</p>
+    <p>
+      <a href="https://github.com/MaqAnquor/safeqr-data/blob/master/SUPPORT.md">Support</a> ·
+      <a href="https://github.com/MaqAnquor/safeqr-data/blob/master/PRIVACY.md">Privacy Policy</a> ·
+      <a href="https://github.com/MaqAnquor/safeqr-data/blob/master/DISCLAIMER.md">Disclaimer</a>
+    </p>
+    <div class="disclaimer">ScanFirst helps you spot risky QR codes and links, but no scanner catches everything. It’s a safety aid, not a guarantee — always use your own judgment, especially before paying.</div>
+  </div>
+</footer>
+
+<script>
+const QUESTIONS = [
+  {s:'A parking meter has a glossy QR sticker pasted slightly over the printed one. The page it opens asks for your card number.',scam:true,e:'Sticker overlays on meters and chargers are a classic. Pay through the official app or the machine itself, and distrust any code that looks pasted on.'},
+  {s:'A buyer on a resale app sends you a QR code: “Scan this and enter your PIN to RECEIVE the payment for your sofa.”',scam:true,e:'Receiving money never requires scanning a code or entering a PIN. This is the reverse-QR trick — the scan authorizes money OUT of your account.'},
+  {s:'A restaurant table card has a QR code that opens the menu on a website. Nothing asks for payment or personal details.',scam:false,e:'Ordinary and fine. Menus are one of the most common legitimate uses — the tell is that nothing asks for money or logins.'},
+  {s:'A package you never ordered arrives with a note: “Scan to confirm delivery and pay a small redelivery fee.”',scam:true,e:'Unexpected package plus a small fee equals card harvesting. Couriers do not collect redelivery fees through QR stickers on boxes.'},
+  {s:'A poster promises a free coupon if you scan a code that connects your phone to a Wi-Fi network called “Free_Cafe_WiFi”.',scam:true,e:'A QR that joins a network instead of opening a page is a red flag — on a rogue hotspot the operator can watch your traffic and serve fake login pages.'},
+  {s:'You are setting up a new authenticator app. The website you are logged into shows a QR code to add your account.',scam:false,e:'Safe because YOU started the setup. The same code arriving unexpectedly would mean someone is adding your account to their own device.'},
+  {s:'An email warns that your account will be locked today and tells you to scan the attached QR code with your phone to verify.',scam:true,e:'Quishing: the code hides the link from email filters and moves you to your less-protected phone. Real providers do not verify accounts this way.'},
+  {s:'At a shop counter you scan the printed QR code and your payment app shows the exact shop name before asking you to confirm.',scam:false,e:'This is how it should work. The name matching the shop is the key check — a pasted-over sticker would show a different or personal name.'},
+  {s:'A QR code arrives in a chat group: “You won a lucky draw — scan this PayNow code and approve to claim your S$200 prize.”',scam:true,e:'Claiming a prize never requires approving a payment. Scanning and approving PAYS the scammer — police have warned about this exact “prize claim” pattern.'}
+];
+let i=0, score=0, answered=false;
+const card=document.getElementById('quizcard');
+function render(){
+  answered=false;
+  const q=QUESTIONS[i];
+  card.innerHTML=`
+    <div class="progress">Question ${i+1} of ${QUESTIONS.length} · Score ${score}</div>
+    <p class="scenario">${q.s}</p>
+    <div class="choices">
+      <button data-a="true">🚩 Scam</button>
+      <button data-a="false">✅ Safe</button>
+    </div>
+    <div class="reveal" id="reveal"></div>`;
+  card.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>answer(b.dataset.a==='true'));
+}
+function answer(guess){
+  if(answered) return; answered=true;
+  const q=QUESTIONS[i]; const correct=guess===q.scam; if(correct) score++;
+  card.querySelectorAll('.choices button').forEach(b=>b.disabled=true);
+  const r=document.getElementById('reveal');
+  r.className='reveal '+(correct?'right':'wrong');
+  r.style.display='block';
+  r.innerHTML=`<span class="tag">${correct?'Correct':'Not quite'} — it’s ${q.scam?'a scam':'safe'}.</span><br>${q.e}
+    <div class="nextbtn"><button class="btn" id="nx">${i+1<QUESTIONS.length?'Next question →':'See my score →'}</button></div>`;
+  document.getElementById('nx').onclick=()=>{ i++; i<QUESTIONS.length?render():finish(); };
+}
+function finish(){
+  card.innerHTML=`<div class="result">
+    <div class="score">${score}/${QUESTIONS.length}</div>
+    <p class="scenario" style="margin-top:8px">${score>=8?'Sharp eye. But scammers only need you to slip once.':score>=5?'Not bad — but a real scam won’t announce itself.':'Exactly why a second check helps.'}</p>
+    <p style="color:var(--muted)">ScanFirst runs these checks on every code automatically, so you don’t have to catch them yourself.</p>
+    <a class="btn" href="https://play.google.com/store/apps/details?id=com.scanfirst.app">Get ScanFirst free</a>
+    <div style="margin-top:14px"><a href="#" onclick="i=0;score=0;render();return false">↺ Play again</a></div>
+  </div>`;
+}
+render();
+</script>
+</body>
+</html>
